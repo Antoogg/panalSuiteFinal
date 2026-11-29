@@ -13,3 +13,22 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Archivos temporales
+.idea/
+.kotlin/
+build/
+target/
+
+# Bases de datos locales
+/backend/*/data/
+*.mv.db
+*.trace.db
+
+# Claves privadas y credenciales
+*.jks
+*.keystore
+keystore.properties
+.env
+token.txt
+/app/release/
