@@ -1,4 +1,3 @@
-
 package com.example.panalsuite.ui
 
 import android.content.Context
@@ -41,8 +40,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.panalsuite.data.local.dao.EvidenceDao
-import com.example.panalsuite.data.local.entity.EvidenceEntity
+import com.example.panalsuite.data.local.EvidenceDao
+import com.example.panalsuite.data.local.EvidenceEntity
 import com.example.panalsuite.repository.EvidenceRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -63,7 +62,7 @@ fun EvidenceScreen(
     val scrollState = rememberScrollState()
     val repository = remember { EvidenceRepository() }
 
-    val evidences by produceState(
+    val evidences by produceState<List<EvidenceEntity>>(
         initialValue = emptyList(),
         key1 = ticketId,
         key2 = evidenceDao
