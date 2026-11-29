@@ -91,8 +91,6 @@ fun CreateTicketScreen(
     viewModel: TicketViewModel,
     onBack: () -> Unit = {}
 ) {
-    val context = LocalContext.current
-
     val currentUser by viewModel.currentUser.collectAsState()
     val canCreate = viewModel.canCreateTicket()
 
@@ -278,7 +276,6 @@ fun CreateTicketScreen(
 
                             else -> {
                                 viewModel.createTicket(
-                                    context = context,
                                     workflowType = workflowType,
                                     category = category,
                                     priority = priority,

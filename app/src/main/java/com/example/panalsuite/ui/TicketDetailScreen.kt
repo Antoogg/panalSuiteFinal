@@ -6,13 +6,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.panalsuite.model.Ticket
@@ -27,12 +27,17 @@ fun TicketDetailScreen(
     onBackClick: () -> Unit,
     onAddEvidenceClick: () -> Unit = {}
 ) {
-    val context = LocalContext.current
-    val comments by viewModel
-        .getCommentsByTicket(context, ticket.id)
+    val comments by remember(ticket.id) { viewModel.observeComments(ticket.id) }
         .collectAsState(initial = emptyList())
 
+    // Al abrir el detalle se traen los comentarios del servidor y la lista de resolutores
+    LaunchedEffect(ticket.id) {
+        viewModel.refreshComments(ticket.id)
+        viewModel.loadResolvers()
+    }
+
     val currentUser by viewModel.currentUser.collectAsState()
+    val syncMessage by viewModel.syncMessage.collectAsState()
     val canChangeStatus = viewModel.canChangeStatus()
     val canAddEvidence = viewModel.canAddEvidence()
     val canAssignResponsible = viewModel.canAssignResponsible()
@@ -47,9 +52,8 @@ fun TicketDetailScreen(
     }
     var assignmentMessage by remember { mutableStateOf("") }
 
-    val responsibleOptions = listOf(
-        "Usuario Resolutor"
-    )
+    // Viene de user-service: GET /v1/users?role=RESOLVER
+    val responsibleOptions by viewModel.resolvers.collectAsState()
 
     Scaffold(
         topBar = {
@@ -85,6 +89,7 @@ fun TicketDetailScreen(
                 ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            syncMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -176,7 +181,6 @@ fun TicketDetailScreen(
                 Button(
                     onClick = {
                         viewModel.assignTicketResponsible(
-                            context = context,
                             ticketId = ticket.id,
                             responsible = selectedResponsible,
                             onSuccess = {
@@ -213,7 +217,6 @@ fun TicketDetailScreen(
                     Button(
                         onClick = {
                             viewModel.updateTicketStatus(
-                                context = context,
                                 ticketId = ticket.id,
                                 newStatus = nextStatus
                             )
@@ -231,6 +234,58 @@ fun TicketDetailScreen(
                     ) {
                         Text("Adjuntar Evidencia / Foto")
                     }
+                }
+            }
+
+            // Eliminar (DELETE /v1/tickets/{id}): solo Supervisor y Administrador
+            if (viewModel.canDeleteTicket()) {
+                var showDeleteDialog by remember { mutableStateOf(false) }
+                var deleteError by remember { mutableStateOf("") }
+
+                OutlinedButton(
+                    onClick = { showDeleteDialog = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Eliminar solicitud")
+                }
+
+                if (deleteError.isNotBlank()) {
+                    Text(
+                        text = deleteError,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+
+                if (showDeleteDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showDeleteDialog = false },
+                        title = { Text("Eliminar solicitud") },
+                        text = {
+                            Text(
+                                "¿Seguro que deseas eliminar la solicitud ${ticket.id}? " +
+                                        "Esta acción no se puede deshacer."
+                            )
+                        },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    showDeleteDialog = false
+                                    viewModel.deleteTicket(
+                                        ticketId = ticket.id,
+                                        onSuccess = onBackClick,
+                                        onError = { error -> deleteError = error }
+                                    )
+                                }
+                            ) {
+                                Text("Eliminar")
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showDeleteDialog = false }) {
+                                Text("Cancelar")
+                            }
+                        }
+                    )
                 }
             }
 
@@ -255,7 +310,6 @@ fun TicketDetailScreen(
             Button(
                 onClick = {
                     viewModel.addComment(
-                        context = context,
                         ticketId = ticket.id,
                         text = commentText
                     )

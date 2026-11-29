@@ -1,4 +1,4 @@
-package com.example.panalsuite.data.local.entity
+package com.example.panalsuite.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
