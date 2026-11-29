@@ -1,4 +1,3 @@
-
 package com.example.panalsuite.model
 
 data class Ticket(

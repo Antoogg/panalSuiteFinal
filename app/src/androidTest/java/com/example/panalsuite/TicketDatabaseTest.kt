@@ -3,8 +3,8 @@ package com.example.panalsuite
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.example.panalsuite.data.local.database.PanalSuiteDatabase
-import com.example.panalsuite.data.local.entity.TicketEntity
+import com.example.panalsuite.data.local.PanalSuiteDatabase
+import com.example.panalsuite.data.local.TicketEntity
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -13,7 +13,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import android.content.Context
-import com.example.panalsuite.viewmodel.TicketViewModel
 
 @RunWith(AndroidJUnit4::class)
 class TicketDatabaseTest {
@@ -48,7 +47,8 @@ class TicketDatabaseTest {
             location = "Sucursal Centro",
             applicantRole = "Solicitante",
             resolverTeam = "Soporte TI",
-            responsible = "Sin asignar"
+            responsible = "Sin asignar",
+            description = "Descripcion de prueba"
         )
 
         database.ticketDao().insertTicket(ticket)
@@ -81,7 +81,8 @@ class TicketDatabaseTest {
                 location = "Sucursal Centro",
                 applicantRole = "Solicitante",
                 resolverTeam = "Soporte TI",
-                responsible = "Sin asignar"
+                responsible = "Sin asignar",
+                description = "Descripcion de prueba"
             )
 
             val firstDatabase = Room.databaseBuilder(
@@ -115,17 +116,6 @@ class TicketDatabaseTest {
     }
 
     @Test
-    fun updateTicketStatusChangesState(){
-        val viewModel = TicketViewModel()
-        val ticket = viewModel.tickets.value.first()
-
-        viewModel.updateTicketStatus(ticket.id, "Resuelto")
-
-        val updateTicket = viewModel.getTicketById(ticket.id)
-
-        assertEquals("Resuelto", updateTicket?.state)
-    }
-    @Test
     fun deleteTicketRemovesItFromDatabase() = runBlocking {
         val ticket = TicketEntity(
             id = "TK-TEST-003",
@@ -138,17 +128,17 @@ class TicketDatabaseTest {
             location = "Sucursal Centro",
             applicantRole = "Solicitante",
             resolverTeam = "Soporte TI",
-            responsible = "Sin asignar"
+            responsible = "Sin asignar",
+            description = "Descripcion de prueba"
         )
 
-        val repository = com.example.panalsuite.repository.TicketRepository()
         val dao = database.ticketDao()
 
-        repository.saveTicketToDatabase(dao, ticket)
+        dao.insertTicket(ticket)
 
         assertNotNull(dao.getTicketById("TK-TEST-003"))
 
-        repository.deleteTicketFromDatabase(dao, "TK-TEST-003")
+        dao.deleteTicket("TK-TEST-003")
 
         val deletedTicket = dao.getTicketById("TK-TEST-003")
 
@@ -158,7 +148,6 @@ class TicketDatabaseTest {
 
     @Test
     fun createTicketSavesToDatabase() = runBlocking {
-        val repository = com.example.panalsuite.repository.TicketRepository()
         val dao = database.ticketDao()
 
         val ticket = TicketEntity(
@@ -172,10 +161,11 @@ class TicketDatabaseTest {
             location = "Sucursal Centro",
             applicantRole = "Solicitante",
             resolverTeam = "Sin asignar",
-            responsible = "Sin asignar"
+            responsible = "Sin asignar",
+            description = "Descripcion de prueba"
         )
 
-        repository.saveTicketToDatabase(dao, ticket)
+        dao.insertTicket(ticket)
 
         val savedTicket = dao.getTicketById("TK-CREATE-001")
 
@@ -185,5 +175,33 @@ class TicketDatabaseTest {
         assertEquals("Pendiente", savedTicket?.state)
     }
 
-}
+    @Test
+    fun updateTicketStatusChangesStateInDatabase() = runBlocking {
+        val dao = database.ticketDao()
 
+        dao.insertTicket(
+            TicketEntity(
+                id = "TK-TEST-004",
+                workflowType = "Mesa de Ayuda",
+                category = "Soporte TI",
+                priority = "Alta",
+                state = "Pendiente",
+                creationDate = "2026-10-11",
+                updateDate = "2026-10-11",
+                location = "Sucursal Centro",
+                applicantRole = "Solicitante",
+                resolverTeam = "Soporte TI",
+                responsible = "Sin asignar",
+                description = "Descripcion de prueba"
+            )
+        )
+
+        dao.updateTicketStatus("TK-TEST-004", "En Proceso", "2026-10-12")
+
+        val updated = dao.getTicketById("TK-TEST-004")
+
+        assertEquals("En Proceso", updated?.state)
+        assertEquals("2026-10-12", updated?.updateDate)
+    }
+
+}
