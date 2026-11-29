@@ -1,13 +1,7 @@
-package com.example.panalsuite.data.local.database
+package com.example.panalsuite.data.local
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
-import com.example.panalsuite.data.local.dao.CommentDao
-import com.example.panalsuite.data.local.dao.EvidenceDao
-import com.example.panalsuite.data.local.dao.TicketDao
-import com.example.panalsuite.data.local.entity.CommentEntity
-import com.example.panalsuite.data.local.entity.EvidenceEntity
-import com.example.panalsuite.data.local.entity.TicketEntity
 
 @Database(
     entities = [

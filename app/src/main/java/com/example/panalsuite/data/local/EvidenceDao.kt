@@ -1,9 +1,8 @@
-package com.example.panalsuite.data.local.dao
+package com.example.panalsuite.data.local
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
-import com.example.panalsuite.data.local.entity.EvidenceEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao

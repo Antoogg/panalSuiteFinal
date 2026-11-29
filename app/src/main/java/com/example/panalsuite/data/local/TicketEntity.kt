@@ -1,4 +1,4 @@
-package com.example.panalsuite.data.local.entity
+package com.example.panalsuite.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -18,5 +18,6 @@ data class TicketEntity(
     val resolverTeam: String,
     val responsible: String,
     val description: String,
+    @androidx.room.ColumnInfo(defaultValue = "''" )
     val applicantEmail: String = ""
 )
