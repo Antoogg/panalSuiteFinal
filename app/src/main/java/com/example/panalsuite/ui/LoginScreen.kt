@@ -39,7 +39,7 @@ private val LoginFieldBackground = Color(0xFFFAF9FF)
 
 @Composable
 fun LoginScreen(
-    viewModel: LoginViewModel = viewModel(),
+    viewModel: LoginViewModel,
     onLoginSuccess: (User) -> Unit = {}
 ) {
     var email by remember { mutableStateOf("") }
@@ -48,6 +48,7 @@ fun LoginScreen(
 
     val loggedUser by viewModel.loggedUser.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
 
     LaunchedEffect(loggedUser) {
         loggedUser?.let { user ->
@@ -67,7 +68,7 @@ fun LoginScreen(
     ) {
 
 
-        LogoMantenimiento()
+        MaintenanceLogo()
 
         Spacer(modifier = Modifier.height(18.dp))
 
@@ -95,7 +96,7 @@ fun LoginScreen(
             label = { Text("Correo electrónico") },
             placeholder = { Text("tu@correo.com") },
             leadingIcon = {
-                IconoSobre()
+                EnvelopeIcon()
             },
             singleLine = true,
             keyboardOptions = KeyboardOptions(
@@ -119,7 +120,7 @@ fun LoginScreen(
             onValueChange = { password = it },
             label = { Text("Contraseña") },
             leadingIcon = {
-                IconoCandado()
+                LockIcon()
             },
             trailingIcon = {
                 Box(
@@ -130,7 +131,7 @@ fun LoginScreen(
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    IconoOjo(
+                    EyeIcon(
                         visible = passwordVisible
                     )
                 }
@@ -171,6 +172,7 @@ fun LoginScreen(
             onClick = {
                 viewModel.login(email, password)
             },
+            enabled = !isLoading,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
@@ -181,7 +183,7 @@ fun LoginScreen(
             )
         ) {
             Text(
-                text = "Ingresar",
+                text = if (isLoading) "Ingresando..." else "Ingresar",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -190,7 +192,7 @@ fun LoginScreen(
 }
 
 @Composable
-private fun LogoMantenimiento() {
+private fun MaintenanceLogo() {
     Canvas(
         modifier = Modifier.size(124.dp)
     ) {
@@ -280,7 +282,7 @@ private fun LogoMantenimiento() {
 }
 
 @Composable
-private fun IconoSobre() {
+private fun EnvelopeIcon() {
     Canvas(
         modifier = Modifier.size(24.dp)
     ) {
@@ -331,7 +333,7 @@ private fun IconoSobre() {
 }
 
 @Composable
-private fun IconoCandado() {
+private fun LockIcon() {
     Canvas(
         modifier = Modifier.size(24.dp)
     ) {
@@ -397,7 +399,7 @@ private fun IconoCandado() {
 }
 
 @Composable
-private fun IconoOjo(
+private fun EyeIcon(
     visible: Boolean
 ) {
     Canvas(
@@ -480,10 +482,4 @@ private fun IconoOjo(
             )
         }
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun LoginScreenPreview() {
-    LoginScreen()
 }
