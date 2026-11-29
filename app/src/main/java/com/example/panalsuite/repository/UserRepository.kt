@@ -1,50 +1,40 @@
 package com.example.panalsuite.repository
 
+import com.example.panalsuite.data.mapper.toModel
+import com.example.panalsuite.data.remote.RetrofitProvider
+import com.example.panalsuite.data.remote.api.UserApiService
+import com.example.panalsuite.data.remote.dto.LoginRequest
 import com.example.panalsuite.model.User
-import com.example.panalsuite.model.UserRole
+import retrofit2.HttpException
 
-class UserRepository {
+class UserRepository(private val api: UserApiService) {
 
-    private val users = listOf(
-        User(
-            id = "USR-001",
-            name = "Usuario Solicitante",
-            email = "solicitante@panalsuite.cl",
-            role = UserRole.APPLICANT
-        ),
-        User(
-            id  = "USR-002",
-            name = "Usuario Resolutor",
-            email = "resolutor@panalsuite.cl",
-            role = UserRole.RESOLVER
-        ),
-        User(
-            id  = "USR-003",
-            name = "Usuario Supervisor",
-            email = "supervisor@panalsuite.cl",
-            role = UserRole.SUPERVISOR
-        ),
-        User(
-            id  = "USR-004",
-            name = "Usuario Gerencia",
-            email = "gerencia@panalsuite.cl",
-            role = UserRole.MANAGEMENT
-        ),
-        User(
-            id  = "USR-005",
-            name = "Usuario Administrador",
-            email = "admin@panalsuite.cl",
-            role = UserRole.ADMINISTRATOR
-        )
-    )
+    fun clearSession() { RetrofitProvider.setSession(null) }
 
-    fun login(email: String, password: String): User? {
-        if (password != "123456") {
-            return null
-        }
+    fun takeSession(): String? = RetrofitProvider.sessionToken.also { clearSession() }
 
-        return users.find { user ->
-            user.email.equals(email.trim(), ignoreCase = true)
+    suspend fun revokeSession(token: String) {
+        val response = api.logout("Bearer $token")
+        if (!response.isSuccessful) throw HttpException(response)
+    }
+
+
+    /**
+     * Devuelve el usuario si las credenciales son correctas, o null si el servidor
+     * responde 401. Cualquier otro error (sin red, 500) se propaga.
+     */
+    suspend fun login(email: String, password: String): User? {
+        clearSession()
+        return try {
+            api.login(LoginRequest(email.trim(), password)).let { dto ->
+                RetrofitProvider.setSession(dto.token)
+                dto.toModel()
+            }
+        } catch (e: HttpException) {
+            if (e.code() == 401) null else throw e
         }
     }
+
+    suspend fun getResolvers(): List<User> =
+        api.getUsers("RESOLVER").map { it.toModel() }
 }
