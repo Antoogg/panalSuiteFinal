@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.panalsuite.model.Ticket
 import com.example.panalsuite.model.UserRole
+import com.example.panalsuite.viewmodel.IndicatorsViewModel
 import com.example.panalsuite.viewmodel.TicketUiState
 import com.example.panalsuite.viewmodel.TicketViewModel
 
@@ -30,16 +31,19 @@ private val PanalCard = Color(0xFFF8F6FF)
 @Composable
 fun HomeScreen(
     viewModel: TicketViewModel,
+    indicatorsViewModel: IndicatorsViewModel,
     onTicketClick: (String) -> Unit,
     onCreateTicketClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {}
 ) {
-    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     val currentUser by viewModel.currentUser.collectAsState()
+    val syncMessage by viewModel.syncMessage.collectAsState()
+    val indicatorsState by indicatorsViewModel.uiState.collectAsState()
 
+    // Al abrir el Home se sincroniza Room con el microservicio ticket-service
     LaunchedEffect(viewModel) {
-        viewModel.initializeDatabase(context)
+        viewModel.refreshTickets()
     }
 
     HomeScreenContent(
@@ -50,7 +54,14 @@ fun HomeScreen(
         onLogoutClick = onLogoutClick,
         currentUserRole = currentUser.role,
         currentUserName = currentUser.name,
-        currentUserEmail = currentUser.email
+        currentUserEmail = currentUser.email,
+        syncMessage = syncMessage,
+        indicatorsContent = {
+            IndicatorsCard(
+                state = indicatorsState,
+                onRetry = { indicatorsViewModel.load() }
+            )
+        }
     )
 }
 
@@ -64,7 +75,9 @@ fun HomeScreenContent(
     onLogoutClick: () -> Unit = {},
     currentUserRole: UserRole = UserRole.APPLICANT,
     currentUserName: String = "",
-    currentUserEmail: String = ""
+    currentUserEmail: String = "",
+    syncMessage: String? = null,
+    indicatorsContent: @Composable () -> Unit = {}
 ) {
     val isApplicant = currentUserRole == UserRole.APPLICANT
     val isResolver = currentUserRole == UserRole.RESOLVER
@@ -252,7 +265,19 @@ fun HomeScreenContent(
                 .padding(padding)
                 .fillMaxSize()
         ) {
+            if (syncMessage != null) {
+                Text(
+                    text = syncMessage,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                )
+            }
+
             if (selectedTab == 0) {
+                // Tarjeta con datos de la API externa (mindicador.cl)
+                indicatorsContent()
+
                 if (isManagement) {
                     ManagementDashboard(
                         tickets = allTickets,
@@ -260,17 +285,17 @@ fun HomeScreenContent(
                         onViewPending = { openTickets("Pendientes") }
                     )
                 } else {
-                    InicioSolicitante(
+                    HomeSummary(
                         uiState = uiState,
                         canCreateTicket = canCreateTicket,
-                        onNuevaSolicitud = onCreateTicketClick,
-                        onMisSolicitudes = {
+                        onNewTicket = onCreateTicketClick,
+                        onMyTickets = {
                             openTickets(
                                 if (isResolver) "Asignadas a mí"
                                 else "Todas"
                             )
                         },
-                        onVerPendientes = {
+                        onViewPending = {
                             openTickets("Pendientes")
                         },
                         currentUserRole = currentUserRole,
@@ -490,15 +515,15 @@ private fun ManagementDashboard(
 ) {
     val total = tickets.size
 
-    val pendientes = tickets.count {
+    val pending = tickets.count {
         it.state.equals("Pendiente", ignoreCase = true)
     }
 
-    val enProceso = tickets.count {
+    val inProgress = tickets.count {
         it.state.equals("En Proceso", ignoreCase = true)
     }
 
-    val resueltas = tickets.count {
+    val resolved = tickets.count {
         it.state.equals("Resuelto", ignoreCase = true) ||
                 it.state.equals("Resuelta", ignoreCase = true)
     }
@@ -552,9 +577,9 @@ private fun ManagementDashboard(
         }
 
         item {
-            ResumenCard(
-                titulo = "Total de solicitudes",
-                cantidad = total,
+            SummaryCard(
+                title = "Total de solicitudes",
+                count = total,
                 color = PanalPurple
             )
         }
@@ -565,16 +590,16 @@ private fun ManagementDashboard(
             ) {
                 Box(modifier = Modifier.weight(1f)) {
                     SmallMetricCard(
-                        titulo = "Pendientes",
-                        cantidad = pendientes,
+                        title = "Pendientes",
+                        count = pending,
                         color = Color(0xFF2457C5)
                     )
                 }
 
                 Box(modifier = Modifier.weight(1f)) {
                     SmallMetricCard(
-                        titulo = "En proceso",
-                        cantidad = enProceso,
+                        title = "En proceso",
+                        count = inProgress,
                         color = Color(0xFFF9A825)
                     )
                 }
@@ -587,16 +612,16 @@ private fun ManagementDashboard(
             ) {
                 Box(modifier = Modifier.weight(1f)) {
                     SmallMetricCard(
-                        titulo = "Resueltas",
-                        cantidad = resueltas,
+                        title = "Resueltas",
+                        count = resolved,
                         color = Color(0xFF2E7D32)
                     )
                 }
 
                 Box(modifier = Modifier.weight(1f)) {
                     SmallMetricCard(
-                        titulo = "Sin asignar",
-                        cantidad = sinAsignar,
+                        title = "Sin asignar",
+                        count = sinAsignar,
                         color = Color(0xFFD32F2F)
                     )
                 }
@@ -623,22 +648,22 @@ private fun ManagementDashboard(
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     PriorityRow(
-                        titulo = "Alta",
-                        cantidad = alta,
+                        title = "Alta",
+                        count = alta,
                         total = total,
                         color = Color(0xFFD32F2F)
                     )
 
                     PriorityRow(
-                        titulo = "Media",
-                        cantidad = media,
+                        title = "Media",
+                        count = media,
                         total = total,
                         color = Color(0xFFF9A825)
                     )
 
                     PriorityRow(
-                        titulo = "Baja",
-                        cantidad = baja,
+                        title = "Baja",
+                        count = baja,
                         total = total,
                         color = Color(0xFF2E7D32)
                     )
@@ -651,19 +676,19 @@ private fun ManagementDashboard(
         }
 
         item {
-            AccionInicioCard(
-                titulo = "Ver todas las solicitudes",
-                descripcion = "Consulta el detalle y estado de los tickets.",
-                simbolo = "☷",
+            HomeActionCard(
+                title = "Ver todas las solicitudes",
+                description = "Consulta el detalle y estado de los tickets.",
+                symbol = "☷",
                 onClick = onViewAll
             )
         }
 
         item {
-            AccionInicioCard(
-                titulo = "Ver solicitudes pendientes",
-                descripcion = "Revisa las solicitudes que requieren atención.",
-                simbolo = "◷",
+            HomeActionCard(
+                title = "Ver solicitudes pendientes",
+                description = "Revisa las solicitudes que requieren atención.",
+                symbol = "◷",
                 onClick = onViewPending
             )
         }
@@ -682,8 +707,8 @@ private fun DashboardSectionTitle(text: String) {
 
 @Composable
 private fun SmallMetricCard(
-    titulo: String,
-    cantidad: Int,
+    title: String,
+    count: Int,
     color: Color
 ) {
     Card(
@@ -701,13 +726,13 @@ private fun SmallMetricCard(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = titulo,
+                text = title,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium
             )
 
             Text(
-                text = cantidad.toString(),
+                text = count.toString(),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = color
@@ -718,13 +743,13 @@ private fun SmallMetricCard(
 
 @Composable
 private fun PriorityRow(
-    titulo: String,
-    cantidad: Int,
+    title: String,
+    count: Int,
     total: Int,
     color: Color
 ) {
     val progress = if (total > 0) {
-        cantidad.toFloat() / total.toFloat()
+        count.toFloat() / total.toFloat()
     } else {
         0f
     }
@@ -737,12 +762,12 @@ private fun PriorityRow(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Prioridad $titulo",
+                text = "Prioridad $title",
                 style = MaterialTheme.typography.bodyMedium
             )
 
             Text(
-                text = cantidad.toString(),
+                text = count.toString(),
                 fontWeight = FontWeight.Bold,
                 color = color
             )
@@ -762,12 +787,12 @@ private fun PriorityRow(
 }
 
 @Composable
-fun InicioSolicitante(
+fun HomeSummary(
     uiState: TicketUiState,
     canCreateTicket: Boolean,
-    onNuevaSolicitud: () -> Unit,
-    onMisSolicitudes: () -> Unit,
-    onVerPendientes: () -> Unit,
+    onNewTicket: () -> Unit,
+    onMyTickets: () -> Unit,
+    onViewPending: () -> Unit,
     currentUserRole: UserRole = UserRole.APPLICANT,
     currentUserName: String = "",
     currentUserEmail: String = ""
@@ -797,15 +822,15 @@ fun InicioSolicitante(
         else -> tickets
     }
 
-    val pendientes = summaryTickets.count {
+    val pending = summaryTickets.count {
         it.state.equals("Pendiente", ignoreCase = true)
     }
 
-    val enProceso = summaryTickets.count {
+    val inProgress = summaryTickets.count {
         it.state.equals("En Proceso", ignoreCase = true)
     }
 
-    val resueltas = summaryTickets.count {
+    val resolved = summaryTickets.count {
         it.state.equals("Resuelto", ignoreCase = true) ||
                 it.state.equals("Resuelta", ignoreCase = true)
     }
@@ -846,42 +871,42 @@ fun InicioSolicitante(
 
         if (canCreateTicket) {
             item {
-                AccionInicioCard(
-                    titulo = "Nueva solicitud",
-                    descripcion = "Reporta un problema o requerimiento.",
-                    simbolo = "+",
-                    onClick = onNuevaSolicitud
+                HomeActionCard(
+                    title = "Nueva solicitud",
+                    description = "Reporta un problema o requerimiento.",
+                    symbol = "+",
+                    onClick = onNewTicket
                 )
             }
         }
 
         item {
-            AccionInicioCard(
-                titulo = if (isResolver) {
+            HomeActionCard(
+                title = if (isResolver) {
                     "Mis tareas asignadas"
                 } else if (isApplicant) {
                     "Mis solicitudes"
                 } else {
                     "Todas las solicitudes"
                 },
-                descripcion = if (isResolver) {
+                description = if (isResolver) {
                     "Consulta los tickets que tienes asignados."
                 } else if (isApplicant) {
                     "Consulta tus tickets y revisa su estado."
                 } else {
                     "Consulta los tickets y revisa su estado."
                 },
-                simbolo = "☷",
-                onClick = onMisSolicitudes
+                symbol = "☷",
+                onClick = onMyTickets
             )
         }
 
         item {
-            AccionInicioCard(
-                titulo = "Ver solicitudes pendientes",
-                descripcion = "Revisa los tickets que aún están pendientes.",
-                simbolo = "◷",
-                onClick = onVerPendientes
+            HomeActionCard(
+                title = "Ver solicitudes pendientes",
+                description = "Revisa los tickets que aún están pendientes.",
+                symbol = "◷",
+                onClick = onViewPending
             )
         }
 
@@ -896,37 +921,37 @@ fun InicioSolicitante(
         }
 
         item {
-            ResumenCard(
-                titulo = when {
+            SummaryCard(
+                title = when {
                     isResolver -> "Total asignadas"
                     isApplicant -> "Total de mis solicitudes"
                     else -> "Total de solicitudes"
                 },
-                cantidad = summaryTickets.size,
+                count = summaryTickets.size,
                 color = PanalPurple
             )
         }
 
         item {
-            ResumenCard(
-                titulo = "Pendientes",
-                cantidad = pendientes,
+            SummaryCard(
+                title = "Pendientes",
+                count = pending,
                 color = Color(0xFF2457C5)
             )
         }
 
         item {
-            ResumenCard(
-                titulo = "En proceso",
-                cantidad = enProceso,
+            SummaryCard(
+                title = "En proceso",
+                count = inProgress,
                 color = Color(0xFFF9A825)
             )
         }
 
         item {
-            ResumenCard(
-                titulo = "Resueltas",
-                cantidad = resueltas,
+            SummaryCard(
+                title = "Resueltas",
+                count = resolved,
                 color = Color(0xFF2E7D32)
             )
         }
@@ -934,10 +959,10 @@ fun InicioSolicitante(
 }
 
 @Composable
-private fun AccionInicioCard(
-    titulo: String,
-    descripcion: String,
-    simbolo: String,
+private fun HomeActionCard(
+    title: String,
+    description: String,
+    symbol: String,
     onClick: () -> Unit
 ) {
     Card(
@@ -965,7 +990,7 @@ private fun AccionInicioCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = simbolo,
+                        text = symbol,
                         color = PanalPurple,
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold
@@ -977,7 +1002,7 @@ private fun AccionInicioCard(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = titulo,
+                    text = title,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleMedium
                 )
@@ -985,7 +1010,7 @@ private fun AccionInicioCard(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = descripcion,
+                    text = description,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1001,9 +1026,9 @@ private fun AccionInicioCard(
 }
 
 @Composable
-private fun ResumenCard(
-    titulo: String,
-    cantidad: Int,
+private fun SummaryCard(
+    title: String,
+    count: Int,
     color: Color
 ) {
     Card(
@@ -1024,13 +1049,13 @@ private fun ResumenCard(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = titulo,
+                text = title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium
             )
 
             Text(
-                text = cantidad.toString(),
+                text = count.toString(),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = color
