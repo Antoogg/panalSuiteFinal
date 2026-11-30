@@ -16,13 +16,9 @@ PanalSuite sirve para gestionar las solicitudes internas de Panalbit. En la app 
 
 Una solicitud pasa de Pendiente a En Proceso y luego a Resuelto. Room guarda una copia de las solicitudes y los comentarios. Las fotos y las notificaciones quedan en el dispositivo. La tarjeta económica consulta mindicador.cl.
 
-## Arquitectura
+## Diagramas
 
-![Arquitectura de PanalSuite](docs/diagramas/arquitectura.svg)
-
-## Flujo de una solicitud
-
-![Flujo de una solicitud](docs/diagramas/flujo-solicitud.svg)
+[Arquitectura y flujo de una solicitud (PDF)](docs/PanalSuite_diagramas.pdf)
 
 | Tecnología | Función |
 | --- | --- |
