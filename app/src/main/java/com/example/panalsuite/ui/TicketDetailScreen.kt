@@ -107,7 +107,10 @@ fun TicketDetailScreen(
                     Text(text = "Ubicación: ${ticket.location}")
                     Text(text = "Equipo resolutor: ${ticket.resolverTeam}")
                     Text(text = "Responsable asignado: ${ticket.responsible}")
-                    Text(text = "Rol solicitante: ${ticket.applicantRole}")
+                    val applicantRoleName = UserRole.entries
+                        .firstOrNull { it.name.equals(ticket.applicantRole, ignoreCase = true) }
+                        ?.displayName ?: ticket.applicantRole
+                    Text(text = "Rol solicitante: $applicantRoleName")
                     Text(text = "Fecha de creación: ${ticket.creationDate}")
                     Text(text = "Última actualización: ${ticket.updateDate}")
                     Text(
@@ -378,7 +381,7 @@ fun TicketDetailScreen(
                     )
                 ) {
                     Text(
-                        text = "Modo Lectura: Tu rol (${currentUser.role.name}) no tiene permisos para realizar acciones en esta solicitud.",
+                        text = "Modo Lectura: Tu rol (${currentUser.role.displayName}) no tiene permisos para realizar acciones en esta solicitud.",
                         modifier = Modifier.padding(12.dp),
                         style = MaterialTheme.typography.bodySmall
                     )

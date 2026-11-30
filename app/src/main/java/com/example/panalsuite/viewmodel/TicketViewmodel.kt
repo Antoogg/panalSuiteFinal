@@ -10,6 +10,7 @@ import com.example.panalsuite.notification.TicketNotifier
 import com.example.panalsuite.repository.TicketRepository
 import com.example.panalsuite.repository.UserRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -43,6 +44,8 @@ class TicketViewModel(
     private val _resolvers = MutableStateFlow(DEFAULT_RESOLVERS)
     val resolvers: StateFlow<List<String>> = _resolvers.asStateFlow()
 
+    private var refreshJob: Job? = null
+
     init {
         // La UI siempre muestra lo que hay en Room (copia local del servidor)
         viewModelScope.launch {
@@ -59,6 +62,7 @@ class TicketViewModel(
     }
 
     fun logout() {
+        refreshJob?.cancel()
         val token = userRepository.takeSession()
         if (!token.isNullOrBlank()) viewModelScope.launch {
             try { userRepository.revokeSession(token) } catch (e: CancellationException) { throw e } catch (_: Exception) { }
@@ -91,7 +95,8 @@ class TicketViewModel(
     // ---------- Lectura ----------
 
     fun refreshTickets() {
-        viewModelScope.launch {
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
             try {
                 repository.refreshTickets()
                 _syncMessage.value = null
@@ -160,10 +165,15 @@ class TicketViewModel(
             workflowType.isBlank() ||
             category.isBlank() ||
             priority.isBlank() ||
-            location.isBlank() ||
-            description.trim().length < 10 || !description.any { it.isLetter() } || description.trim().length > 1000
+            location.isBlank()
         ) {
             onError("Por favor completa todos los campos obligatorios.")
+            return
+        }
+
+        val trimmedDescription = description.trim()
+        if (trimmedDescription.length !in 10..1000 || !trimmedDescription.any { it.isLetter() }) {
+            onError("La descripción debe tener entre 10 y 1000 caracteres e incluir letras.")
             return
         }
 
@@ -181,7 +191,7 @@ class TicketViewModel(
             applicantRole = _currentUser.value.role.name,
             resolverTeam = resolverTeam,
             responsible = responsible,
-            description = description,
+            description = trimmedDescription,
             applicantEmail = applicantEmail
         )
 

@@ -56,6 +56,7 @@ fun HomeScreen(
         currentUserName = currentUser.name,
         currentUserEmail = currentUser.email,
         syncMessage = syncMessage,
+        onRefreshTickets = viewModel::refreshTickets,
         indicatorsContent = {
             IndicatorsCard(
                 state = indicatorsState,
@@ -77,6 +78,7 @@ fun HomeScreenContent(
     currentUserName: String = "",
     currentUserEmail: String = "",
     syncMessage: String? = null,
+    onRefreshTickets: () -> Unit = {},
     indicatorsContent: @Composable () -> Unit = {}
 ) {
     val isApplicant = currentUserRole == UserRole.APPLICANT
@@ -127,6 +129,7 @@ fun HomeScreenContent(
     }
 
     fun openTickets(filter: String = "Todas") {
+        onRefreshTickets()
         selectedTab = 1
         selectedFilter = filter
         searchQuery = ""

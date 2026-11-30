@@ -15,6 +15,7 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flowOf
 import com.example.panalsuite.model.Ticket
 import org.junit.Assert.assertEquals
@@ -153,6 +154,22 @@ class TicketViewModelTest {
         viewModel.createWith(category = "", onError = { error = it })
 
         assertEquals("Por favor completa todos los campos obligatorios.", error)
+        coVerify(exactly = 0) { repository.createTicket(any()) }
+    }
+
+    @Test
+    fun createTicketRejectsDescriptionsOutsideTheAllowedRange() {
+        val viewModel = createViewModel(UserRole.APPLICANT)
+        val errors = mutableListOf<String>()
+
+        listOf("Muy corta", "a".repeat(1001), "1234567890").forEach { description ->
+            viewModel.createWith(description = description, onError = { errors.add(it) })
+        }
+
+        assertEquals(
+            List(3) { "La descripción debe tener entre 10 y 1000 caracteres e incluir letras." },
+            errors
+        )
         coVerify(exactly = 0) { repository.createTicket(any()) }
     }
 
@@ -375,6 +392,27 @@ class TicketViewModelTest {
         coEvery { repository.refreshTickets() } just Runs
         viewModel.refreshTickets()
         assertNull(viewModel.syncMessage.value)
+    }
+
+    @Test
+    fun refreshingAgainAndLoggingOutCancelPreviousRequests() {
+        val viewModel = createViewModel(UserRole.APPLICANT)
+        var cancelledRequests = 0
+        coEvery { repository.refreshTickets() } coAnswers {
+            try {
+                awaitCancellation()
+            } finally {
+                cancelledRequests++
+            }
+        }
+
+        viewModel.refreshTickets()
+        viewModel.refreshTickets()
+        assertEquals(1, cancelledRequests)
+
+        viewModel.logout()
+        assertEquals(2, cancelledRequests)
+        coVerify(exactly = 2) { repository.refreshTickets() }
     }
 
     @Test

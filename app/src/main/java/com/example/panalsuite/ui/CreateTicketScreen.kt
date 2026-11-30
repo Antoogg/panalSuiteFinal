@@ -170,7 +170,7 @@ fun CreateTicketScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Acceso Denegado: Su rol (${currentUser.role.name}) no tiene permisos para crear nuevas solicitudes.",
+                        text = "Acceso Denegado: Su rol (${currentUser.role.displayName}) no tiene permisos para crear nuevas solicitudes.",
                         modifier = Modifier.padding(16.dp),
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         fontWeight = FontWeight.Bold
@@ -265,12 +265,6 @@ fun CreateTicketScreen(
                                     priority !in priorityOptions ||
                                     location !in locationOptions -> {
                                 errorMessage = "Debe seleccionar una opción válida en todos los campos."
-                                successMessage = ""
-                            }
-
-                            description.trim().length < 10 ||
-                                    !description.any { it.isLetter() } -> {
-                                errorMessage = "La descripción debe tener al menos 10 caracteres e incluir letras."
                                 successMessage = ""
                             }
 
