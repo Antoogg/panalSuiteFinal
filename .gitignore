@@ -32,3 +32,5 @@ keystore.properties
 .env
 token.txt
 /app/release/
+
+/entrega-academica/
