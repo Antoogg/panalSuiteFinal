@@ -1,0 +1,48 @@
+b4931fd Antonella González Actualicé la configuración de Gradle para el proyecto integrado
+07e9358 Antonella González Completé la integración de los componentes compartidos de PanalSuite
+e04c02d Antonella González Integré los aportes de ambas al proyecto PanalSuite
+e3df0c0 Antonella González Agregué las pruebas para comprobar los indicadores económicos
+ea6dfbe Antonella González Agregué las pruebas del inicio de sesión y del repositorio de usuarios e indicadores
+691502b Antonella González Actualicé la pantalla de inicio y el panel de Gerencia
+5336115 Antonella González Agregué la lógica para mostrar los indicadores económicos
+a9cc947 Antonella González Agregué el repositorio para obtener los indicadores económicos
+8725fd6 Antonella González Agregué la conexión con la API de indicadores económicos de Chile
+ad43b7b Antonella González Actualicé la pantalla de inicio de sesión
+1d9264c Antonella González Actualicé la lógica del inicio de sesión para conectarla con el servidor
+486a823 Antonella González Actualicé el repositorio de usuarios para conectarlo con el servidor
+91b4fe4 Antonella González Agregué la conexión de la aplicación con la API de usuarios
+736d86e Antonella González Agregué las pruebas unitarias para verificar las sesiones de usuarios
+9ed772b Antonella González Agregué Swagger y los usuarios iniciales para realizar pruebas
+edb5212 Antonella González Agregué el manejo de errores del microservicio de usuarios
+88f8b63 Antonella González Agregué los controladores para iniciar sesión y consultar usuarios
+e3747aa Antonella González Agregué el manejo de sesiones de los usuarios
+c7128d4 Antonella González Agregué la lógica para iniciar sesión y verificar usuarios
+1d6a8d6 Antonella González Agregué los archivos para recibir y enviar datos de usuarios
+5ffca1c Antonella González Agregué el repositorio para consultar y guardar usuarios
+1a94cd7 Antonella González Agregué los modelos de usuarios y sus roles
+0c8f8fb Antonella González Agregué la configuración inicial del microservicio de usuarios
+ffc7e6b Ingrid Castellanos Actualicé los archivos de la base de datos local
+3bc94c3 Ingrid Castellanos Agregué la configuración para conectar la aplicación con las API
+cdafc5c Ingrid Castellanos Agregué la conversión de datos entre la aplicación y el servidor
+0a75a7c Ingrid Castellanos Actualicé la configuración del proyecto para generar el APK firmado
+bd8b6a8 Ingrid Castellanos Actualicé permisos y configuracion de seguridad de red
+6345d3d Ingrid Castellanos Incorporé pruebas unitarias de solicitudes en Android
+d1e26b1 Ingrid Castellanos Actualicé pantalla de evidencias fotograficas
+3532d31 Ingrid Castellanos Integré pantallas de creación y detalle de solicitudes
+38d7ab0 Ingrid Castellanos Integré TicketViewModel con la lógica de solicitudes y permisos
+b1c9790 Ingrid Castellanos Integré repositorio de solicitudes con la API REST
+e4c10d3 Ingrid Castellanos Incorporé interfaz Retrofit para consumir API de solicitudes
+77d7a03 Ingrid Castellanos Integré notificaciones de solicitudes en Android
+b6b45c1 Ingrid Castellanos Incorporé pruebas unitarias de control de acceso en ticket-service
+cdd5367 Ingrid Castellanos Incorporé configuracion de Swagger y datos iniciales de solicitudes
+d99f6a5 Ingrid Castellanos Incorporé controlador REST y endpoints de solicitudes
+f7d7884 Ingrid Castellanos Incorporé servicios de solicitudes y control de permisos por roles
+65db5aa Ingrid Castellanos Incorporé DTO y manejo de excepciones de la API REST
+08d9d29 Ingrid Castellanos Incorporé modelos y repositorios para la persistencia de solicitudes
+7b60b8f Ingrid Castellanos Incorporé configuracion inicial de Spring Boot y Maven para ticket-service
+4bf4fd5 Ingrid Castellanos Actualiza gitignore para proteger archivos privados y temporales
+96edc8c Antonella G Commit inicial
+feature/integracion-panalsuite
+feature/usuarios-api
+integracion-final
+main

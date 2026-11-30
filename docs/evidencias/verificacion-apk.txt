@@ -1,0 +1,14 @@
+APK: app/build/outputs/apk/release/app-release.apk
+SHA-256: 19702DED99464F4E32D0CF4BA52377EE5A7375775F6E4E8745004D54E5FEC811
+Keystore type: JKS
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+ADB install (Pixel 7):
+Performing Streamed Install
+Success

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 355" role="img" aria-labelledby="title desc">
+  <title id="title">Arquitectura de PanalSuite</title>
+  <desc id="desc">La app Android se conecta a dos servicios Spring Boot. Cada servicio tiene su propia base H2. La app consulta además mindicador.cl.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="#625194"/></marker>
+  </defs>
+  <rect width="1080" height="355" rx="18" fill="#f8f6fe"/>
+  <g font-family="Arial, sans-serif" fill="#29223f">
+    <text x="40" y="62" font-size="32" font-weight="bold">Arquitectura de PanalSuite</text>
+    <rect x="40" y="102" width="290" height="160" rx="14" fill="#ece7fb" stroke="#7663aa" stroke-width="2"/>
+    <text x="185" y="136" text-anchor="middle" font-size="21" font-weight="bold">Aplicación Android</text>
+    <text x="185" y="166" text-anchor="middle" font-size="17"><tspan x="185" dy="0">Kotlin y Jetpack Compose</tspan><tspan x="185" dy="25">Vistas y almacenamiento Room</tspan></text>
+    <rect x="395" y="102" width="290" height="160" rx="14" fill="#ece7fb" stroke="#7663aa" stroke-width="2"/>
+    <text x="540" y="136" text-anchor="middle" font-size="21" font-weight="bold">Spring Boot</text>
+    <text x="540" y="166" text-anchor="middle" font-size="17"><tspan x="540" dy="0">user-service · usuarios y roles</tspan><tspan x="540" dy="25">ticket-service · CRUD</tspan><tspan x="540" dy="25">Swagger · endpoints</tspan></text>
+    <rect x="750" y="102" width="290" height="160" rx="14" fill="#ece7fb" stroke="#7663aa" stroke-width="2"/>
+    <text x="895" y="136" text-anchor="middle" font-size="21" font-weight="bold">Bases de datos H2</text>
+    <text x="895" y="166" text-anchor="middle" font-size="17"><tspan x="895" dy="0">H2 usuarios · user-service</tspan><tspan x="895" dy="25">H2 solicitudes · ticket-service</tspan></text>
+    <path d="M342 183 H383" fill="none" stroke="#625194" stroke-width="3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <path d="M697 183 H738" fill="none" stroke="#625194" stroke-width="3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <rect x="40" y="286" width="290" height="58" rx="14" fill="#def3ee" stroke="#7663aa" stroke-width="2"/>
+    <text x="185" y="320" text-anchor="middle" font-size="21" font-weight="bold">API externa · mindicador.cl</text>
+    <text x="185" y="350" text-anchor="middle" font-size="17"></text>
+    <path d="M185 270 V279" fill="none" stroke="#625194" stroke-width="3" marker-end="url(#arrow)"/>
+  </g>
+</svg>

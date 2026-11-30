@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 305" role="img" aria-labelledby="title desc">
+  <title id="title">Flujo de una solicitud</title>
+  <desc id="desc">La persona completa el formulario. Android valida y envía. El servicio verifica el rol y actualiza H2. Android guarda la respuesta en Room y actualiza la vista.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="#625194"/></marker>
+  </defs>
+  <rect width="1080" height="305" rx="18" fill="#f8f6fe"/>
+  <g font-family="Arial, sans-serif" fill="#29223f">
+    <text x="40" y="62" font-size="32" font-weight="bold">Flujo de una solicitud</text>
+    <rect x="40" y="108" width="220" height="136" rx="14" fill="#ece7fb" stroke="#7663aa" stroke-width="2"/>
+    <text x="150" y="142" text-anchor="middle" font-size="21" font-weight="bold">Completar</text>
+    <text x="150" y="172" text-anchor="middle" font-size="17"><tspan x="150" dy="0">La persona ingresa</tspan><tspan x="150" dy="25">los datos en Android</tspan></text>
+    <rect x="300" y="108" width="220" height="136" rx="14" fill="#ece7fb" stroke="#7663aa" stroke-width="2"/>
+    <text x="410" y="142" text-anchor="middle" font-size="21" font-weight="bold">Validar y enviar</text>
+    <text x="410" y="172" text-anchor="middle" font-size="17"><tspan x="410" dy="0">Android valida</tspan><tspan x="410" dy="25">y envía la solicitud</tspan></text>
+    <rect x="560" y="108" width="220" height="136" rx="14" fill="#ece7fb" stroke="#7663aa" stroke-width="2"/>
+    <text x="670" y="142" text-anchor="middle" font-size="21" font-weight="bold">Guardar en H2</text>
+    <text x="670" y="172" text-anchor="middle" font-size="17"><tspan x="670" dy="0">Spring Boot valida el rol</tspan><tspan x="670" dy="25">y guarda el cambio</tspan></text>
+    <rect x="820" y="108" width="220" height="136" rx="14" fill="#ece7fb" stroke="#7663aa" stroke-width="2"/>
+    <text x="930" y="142" text-anchor="middle" font-size="21" font-weight="bold">Ver el resultado</text>
+    <text x="930" y="172" text-anchor="middle" font-size="17"><tspan x="930" dy="0">Android actualiza Room</tspan><tspan x="930" dy="25">y muestra el cambio</tspan></text>
+    <path d="M269 176 H290" fill="none" stroke="#625194" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M529 176 H550" fill="none" stroke="#625194" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M789 176 H810" fill="none" stroke="#625194" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="40" y="278" font-size="17">El mismo recorrido sirve para consultar, actualizar o eliminar una solicitud.</text>
+  </g>
+</svg>
